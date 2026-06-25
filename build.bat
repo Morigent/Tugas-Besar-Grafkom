@@ -44,8 +44,7 @@ gcc -Wall -Wextra -std=c99 -O2 ^
     line_algo.c ^
     clipping.c ^
     color_convert.c ^
-    -o grafkom.exe ^
-    -lm
+    -o grafkom.exe
 
 if %ERRORLEVEL% NEQ 0 (
     echo.

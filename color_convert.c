@@ -1,19 +1,5 @@
 #include "color_convert.h"
 #include <stdio.h>
-#include <math.h>
-
-/**
- * color_convert.c
- * Implementasi konversi HSV → RGB secara manual.
- * Topik: Color Space
- *
- * Rumus:
- *   C  = V × S               (chroma)
- *   X  = C × (1 – |H/60 mod 2 – 1|)
- *   m  = V – C
- *   (R1,G1,B1) bergantung pada sektor H
- *   R  = (R1 + m) × 255
- */
 
 RGB hsv_to_rgb(HSV hsv) {
     RGB rgb;
@@ -36,7 +22,12 @@ RGB hsv_to_rgb(HSV hsv) {
 
     float C  = v * s;                          /* Chroma */
     float Hp = h / 60.0f;                      /* H' (sektor) */
-    float X  = C * (1.0f - fabsf(fmodf(Hp, 2.0f) - 1.0f));
+    
+    /* Manual fmodf(Hp, 2.0f) dan fabsf */
+    float Hp_mod2 = Hp - 2.0f * (int)(Hp / 2.0f);
+    float diff = Hp_mod2 - 1.0f;
+    float abs_diff = diff < 0.0f ? -diff : diff;
+    float X  = C * (1.0f - abs_diff);
     float m  = v - C;
 
     float r1 = 0.0f, g1 = 0.0f, b1 = 0.0f;

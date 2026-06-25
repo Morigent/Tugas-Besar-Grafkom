@@ -1,6 +1,5 @@
 #include "line_algo.h"
 #include <stdlib.h>
-#include <math.h>
 
 /**
  * line_algo.c

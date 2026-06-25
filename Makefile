@@ -8,7 +8,7 @@
 
 CC      = gcc
 CFLAGS  = -Wall -Wextra -std=c99 -O2
-LIBS    = -lm
+LIBS    =
 TARGET  = grafkom
 
 SRCS    = main.c \

@@ -21,6 +21,8 @@
 
 Canvas *canvas_create(int width, int height) {
     if (width <= 0 || height <= 0) return NULL;
+    /* Cegah overflow integer pada perkalian width * height & batas memori wajar */
+    if (width > 10000 || height > 10000) return NULL;
 
     Canvas *c = (Canvas *)malloc(sizeof(Canvas));
     if (!c) return NULL;

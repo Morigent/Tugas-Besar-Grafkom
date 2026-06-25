@@ -27,7 +27,7 @@
  * ======================================================================
  */
 
-#include <math.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,6 +53,35 @@
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
+
+static double my_sin(double x) {
+    double pi = 3.14159265358979323846;
+    double two_pi = 2.0 * pi;
+    
+    if (x < 0.0) {
+        x = x - two_pi * (int)(x / two_pi) + two_pi;
+    }
+    if (x >= two_pi) {
+        x = x - two_pi * (int)(x / two_pi);
+    }
+    
+    if (x > pi) {
+        x -= two_pi;
+    }
+    
+    double x2 = x * x;
+    double x3 = x2 * x;
+    double x5 = x3 * x2;
+    double x7 = x5 * x2;
+    double x9 = x7 * x2;
+    double x11 = x9 * x2;
+    
+    return x - x3 / 6.0 + x5 / 120.0 - x7 / 5040.0 + x9 / 362880.0 - x11 / 39916800.0;
+}
+
+static double my_cos(double x) {
+    return my_sin(x + 3.14159265358979323846 / 2.0);
+}
 
 /* ------------------------------------------------------------------ */
 /* Utilitas: gambar kotak tepi clipping window                          */
@@ -92,8 +121,8 @@ static void draw_radius_lines(Canvas *c, int cx, int cy, int radius,
     double angle = i * angle_step;
 
     /* Titik ujung garis pada keliling lingkaran */
-    int ex = cx + (int)(radius * cos(angle));
-    int ey = cy + (int)(radius * sin(angle));
+    int ex = cx + (int)(radius * my_cos(angle));
+    int ey = cy + (int)(radius * my_sin(angle));
 
     int x0 = cx, y0 = cy;
     int x1 = ex, y1 = ey;
@@ -282,10 +311,28 @@ int main(void) {
 
   /* Warna turunan untuk variasi visual */
   HSV hsv_line, hsv_bg, hsv_clip, hsv_fill;
-  hsv_line.h = fmodf(hsv.h + 30.0f, 360.0f); hsv_line.s = hsv.s * 0.7f; hsv_line.v = 1.0f;
-  hsv_bg.h   = fmodf(hsv.h + 180.0f, 360.0f); hsv_bg.s = 0.3f;          hsv_bg.v   = 0.12f;
-  hsv_clip.h = fmodf(hsv.h + 60.0f, 360.0f);  hsv_clip.s = 0.9f;        hsv_clip.v = 1.0f;
-  hsv_fill.h = hsv.h; hsv_fill.s = hsv.s * 0.4f; hsv_fill.v = hsv.v * 0.3f;
+  
+  float h_line = hsv.h + 30.0f;
+  if (h_line >= 360.0f) h_line -= 360.0f;
+  hsv_line.h = h_line;
+  hsv_line.s = hsv.s * 0.7f;
+  hsv_line.v = 1.0f;
+
+  float h_bg = hsv.h + 180.0f;
+  if (h_bg >= 360.0f) h_bg -= 360.0f;
+  hsv_bg.h   = h_bg;
+  hsv_bg.s   = 0.3f;
+  hsv_bg.v   = 0.12f;
+
+  float h_clip = hsv.h + 60.0f;
+  if (h_clip >= 360.0f) h_clip -= 360.0f;
+  hsv_clip.h = h_clip;
+  hsv_clip.s = 0.9f;
+  hsv_clip.v = 1.0f;
+
+  hsv_fill.h = hsv.h;
+  hsv_fill.s = hsv.s * 0.4f;
+  hsv_fill.v = hsv.v * 0.3f;
 
   RGB line_color  = hsv_to_rgb(hsv_line);
   RGB bg_color    = hsv_to_rgb(hsv_bg);
